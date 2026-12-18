@@ -251,15 +251,17 @@ function rideUI(){const has=U('car')||U('bike')||pl.loanBike;$('ride').classList
 /* ---------- camera & gestures ---------- */
 const VER='0.10.14',VURL=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VER}`;
 let rec=null,lastDet=0,prevG='',stab=0,camOn=false;
-const GN={Closed_Fist:'قبضة ✊',Open_Palm:'كف مفتوح ✋',Victory:'إصبعين ✌️',Pointing_Up:'سبابة ☝️',None:'…'};
+const GN={Closed_Fist:'✊ لكمة',Open_Palm:'✋ كرة نار',Victory:'✌️ درع',Pointing_Up:'☝️ برق',ILoveYou:'🤟 اركب/انزل'};
+// حركة اليد: 👍 مشي، 👎 رجوع، مكان اليد يمين/يسار = لف. بدون يد أو يد مرتخية = راحة
+const hm={z:0,turn:0,t:0};let armed={},lastAtk='',ily=0,restT=0;
 const G2M=Object.fromEntries(KEYS.map(k=>[MOVES[k].g,k]));
 async function startCam(){
   const vid=$('vid');
   try{const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});vid.srcObject=st;await vid.play()}
   catch(e){$('mErr').textContent='ما قدرت أفتح الكاميرا. داخل صفحة Claude الكاميرا ممنوعة، فلازم تفتح اللعبة من رابط خارجي. تقدر تلعب بالأزرار.';return false}
-  $('camb').classList.remove('hide');$('gl2').textContent='يتم تحميل نموذج اليد…';camOn=true;$('bCam').textContent='الكاميرا شغّالة';
+  $('camb').classList.remove('hide');$('glh').classList.remove('hide');$('gl2').textContent='يتم تحميل نموذج اليد…';camOn=true;$('bCam').textContent='الكاميرا شغّالة';
   (async()=>{try{const v=await import(`${VURL}/vision_bundle.mjs`);const fs=await v.FilesetResolver.forVisionTasks(`${VURL}/wasm`);
-    const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:d},runningMode:'VIDEO',numHands:1});
+    const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task',delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.6,minTrackingConfidence:.5});
     try{rec=await v.GestureRecognizer.createFromOptions(fs,opt('GPU'))}catch(e){rec=await v.GestureRecognizer.createFromOptions(fs,opt('CPU'))}
     $('gl2').textContent='جاهز، ورّني يدك'}catch(e){$('gl2').textContent='تعذّر تحميل نموذج اليد، استخدم الأزرار'}})();
   return true}
@@ -268,10 +270,20 @@ function detect(now){const vid=$('vid');if(!rec||vid.readyState<2||now-lastDet<5
   let res;try{res=rec.recognizeForVideo(vid,now)}catch(e){return}
   const c=$('lm').getContext('2d');c.clearRect(0,0,320,240);const lm=res.landmarks?.[0];
   if(lm){c.strokeStyle='#ffc94a';c.lineWidth=3;c.beginPath();for(const[a,b]of HC){c.moveTo(lm[a].x*320,lm[a].y*240);c.lineTo(lm[b].x*320,lm[b].y*240)}c.stroke();c.fillStyle='#fff';for(const p of lm){c.beginPath();c.arc(p.x*320,p.y*240,3,0,7);c.fill()}}
-  const g=res.gestures?.[0]?.[0],name=g&&g.score>.55?g.categoryName:'None';
-  if(name===prevG)stab++;else{stab=1;prevG=name}
-  $('gl2').textContent=GN[name]||'…';
-  if(stab>=3&&G2M[name])doMove(G2M[name]);
+  const hands=(res.gestures||[]).map((gs,k)=>({name:gs[0]&&gs[0].score>.6?gs[0].categoryName:'None',lm:res.landmarks[k]}));
+  let mv=null,atk='None';
+  for(const h of hands){if(h.name==='Thumb_Up'||h.name==='Thumb_Down'){if(!mv)mv=h}else if(h.name!=='None'&&atk==='None')atk=h.name}
+  if(mv){const sx=.5-mv.lm[0].x,a=Math.abs(sx);hm.z=mv.name==='Thumb_Up'?1:-.7;hm.turn=a<.08?0:Math.sign(sx)*Math.min(1,(a-.08)/.22);hm.t=now;
+    c.fillStyle='#4ade80';c.font='bold 22px sans-serif';c.fillText(hm.turn>0?'⟶':hm.turn<0?'⟵':'↑',150,30)}
+  if(atk===prevG)stab++;else{stab=1;prevG=atk;if(atk!==lastAtk)armed={}}
+  let label;
+  if(mv)label=(mv.name==='Thumb_Up'?'🚶 مشي':'↩️ رجوع')+(hm.turn>.1?' · يمين':hm.turn<-.1?' · يسار':'');
+  else label='💤 راحة';
+  if(atk!=='None')label=(mv?label+' + ':'')+(GN[atk]||'');
+  $('gl2').textContent=label;$('camb').classList.toggle('rest',!mv&&atk==='None');
+  restT=!mv&&atk==='None'?restT+.055:0;
+  if(atk==='ILoveYou'){ily++;if(ily===10)toggleRide()}else ily=0;
+  if(stab>=3&&G2M[atk]){const k=G2M[atk];if(k==='punch'||!armed[k]){const ok=cd[k]<=0;doMove(k);if(ok)armed[k]=true;lastAtk=atk}}
 }
 
 /* ---------- input ---------- */
@@ -478,13 +490,24 @@ function updShots(dt){
 }
 
 /* ---------- tutorial ---------- */
-const TUT=['punch','fire','shield','bolt'];let ti=0,tn=0;
+const TUT=['punch','fire','shield','bolt','rest','walk','turn'];let ti=0,tn=0,tutP=0,tutTurn=0,tutYaw=0;
+const TUTX={rest:{ic:'💤',n:'وضع الراحة',d:'نزّل إيدك تحت الكاميرا أو خلّيها مرتخية. بهالوضع اللعبة ما بتاخد أي أمر.',k:'لا تكبس شي ثانيتين'},
+  walk:{ic:'👍',n:'المشي',d:'ارفع إبهامك 👍 لتمشي لقدّام، و👎 لترجع لورا.',k:'W أو العصا'},
+  turn:{ic:'↔️',n:'اللف',d:'وإبهامك مرفوع 👍، حرّك إيدك ليمين الشاشة أو يسارها لتلف. بالنص بتمشي دغري.',k:'اسحب بالماوس أو Q و E'}};
+function tutPseudo(dt){const k=TUT[ti];if(!TUTX[k])return;
+  if(k==='rest'){const idle=(!camOn||restT>0)&&!Object.values(keys).some(Boolean)&&!dragging&&!joyV.x&&!joyV.y;tutP=idle?tutP+dt:0;}
+  if(k==='walk'&&(hm.z>0||keys.KeyW||keys.ArrowUp||joyV.y<-.3))tutP+=dt;
+  if(k==='turn'){tutP=Math.abs(pl.yaw-tutYaw)+tutTurn*0}
+  const need=k==='turn'?2.4:k==='walk'?2.5:2;const n=Math.min(2,Math.floor(tutP/need*2));if(n!==tn){tn=n;dots();SND.play('click')}
+  if(tutP>=need){ti++;tn=0;tutP=0;SND.play('coin');setTimeout(tutStep,400)}}
 function dots(){$('dots').innerHTML=[0,1].map(i=>`<span class="${i<tn?'on':''}"></span>`).join('')}
 function training(){clearStage();showOnly(null);setHud(true);world.setAtmo('day');SND.music(0);resetPlayer(0,26,0);spawn('dummy',0,17);mode='tut';ti=0;tn=0;
   $('stg').textContent='ساحة التدريب';$('obj').textContent='اضرب الفزّاعة';$('tut').classList.remove('hide');$('tgo').classList.add('hide');tutStep();rideUI();potUI()}
 function tutStep(){
   if(ti>=TUT.length){$('tic').textContent='🏰';$('tti').textContent='ممتاز! تعلمت كل الحركات';$('tde').textContent='الوحوش جاية من الغابة. احمِ القرية.';$('tal').textContent='';$('dots').innerHTML='';$('tgo').classList.remove('hide');mode='tutdone';S.tut=true;persist();SND.play('fanfare');return}
-  const m=MOVES[TUT[ti]];$('tic').textContent=m.ic;$('tti').textContent=`الحركة ${AN(ti+1)} من ${AN(4)}: ${m.n}`;
+  if(TUTX[TUT[ti]]){const x=TUTX[TUT[ti]];tutP=0;tutYaw=pl.yaw;$('tic').textContent=x.ic;$('tti').textContent=`الدرس ${AN(ti+1)} من ${AN(TUT.length)}: ${x.n}`;$('tde').textContent=x.d;
+    $('tal').textContent=camOn?'الكاميرا تشوف يدك في الزاوية فوق':'بدون كاميرا: '+x.k;dots();return}
+  const m=MOVES[TUT[ti]];$('tic').textContent=m.ic;$('tti').textContent=`الدرس ${AN(ti+1)} من ${AN(TUT.length)}: ${m.n}`;
   $('tde').textContent=m.hint+'. سوّها مرتين.';
   $('tal').textContent=camOn?'الكاميرا تشوف يدك في الزاوية فوق':`بدون كاميرا: اضغط زر «${m.n}» أو المفتاح ${m.k}`;dots()}
 
@@ -559,7 +582,9 @@ function update(dt){
   if(mode.includes('paused')){world.update(0,cam.position,null);return}
   if(playing){
     stageT+=dt;
-    let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyV.x,mz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyV.y;
+    if(performance.now()-hm.t>350){hm.z=0;hm.turn=0}
+    let mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyV.x,mz=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joyV.y+hm.z*(1-Math.abs(hm.turn)*.5);
+    if(pl.veh)mx+=hm.turn;else{pl.yaw-=hm.turn*2.3*dt;tutTurn+=Math.abs(hm.turn*2.3*dt)}
     if(keys.KeyQ)pl.yaw+=dt*2;if(keys.KeyE)pl.yaw-=dt*2;
     const l=Math.hypot(mx,mz);if(l>1){mx/=l;mz/=l}
     if(pl.veh){const v=pl.veh;
@@ -586,6 +611,7 @@ function update(dt){
     }
     for(const k in cd)cd[k]=Math.max(0,cd[k]-dt);pl.shield=Math.max(0,pl.shield-dt);
     if(mode==='play')stageLogic(dt);
+    if(mode==='tut')tutPseudo(dt);
   }
   const shk=fx.update(dt);if(shk>0&&playing){cam.position.x+=(R()-.5)*shk*.25;cam.position.y+=(R()-.5)*shk*.25;cam.rotation.z+=(R()-.5)*shk*.03}
   cam.updateMatrixWorld();
