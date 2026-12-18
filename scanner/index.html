@@ -23,6 +23,7 @@ header p{margin:6px 0 0;opacity:.88;max-width:60ch}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid transparent;font-weight:500;white-space:nowrap}
 .w{background:#fff;color:#1f3dff}.o{border-color:#ffffffaa;color:#fff;background:transparent}
 .btn svg{width:20px;height:20px}
+a.btn{text-decoration:none}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 main{max-width:1400px;margin:auto;display:grid;grid-template-columns:150px minmax(0,1fr) 310px;height:max(560px,calc(100dvh - 128px))}
 #strip{border-inline-end:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
@@ -101,6 +102,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
  <div class="acts">
   <label class="btn w" for="files"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>إضافة ملفات</label>
   <label class="btn o" for="cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/></svg>التقاط بالكاميرا</label>
+  <a class="btn o" id="toNotes" href="https://claude.ai/artifact/2bKw6XhVS9PK8TyWnkwdxQ">محوّل النوتات</a>
  </div>
 </div></header>
 <input type="file" id="files" multiple accept="image/*,application/pdf,.pdf,.txt,text/plain">
@@ -261,7 +263,8 @@ function detectQuad(src){
  while(sp){const j=st[--sp],x=j%w;for(const n of[x>0?j-1:-1,x<w-1?j+1:-1,j-w,j+w])if(n>=0&&n<N&&!out[n]&&!em[n]){out[n]=1;st[sp++]=n}}
  const inn=new Uint8Array(N);for(let i=0;i<N;i++)inn[i]=out[i]?0:1;const r2=largest(inn,w,h);if(r2)cands.push(quadOf(r2,w,h));
  let best=null;
- for(const c of cands){if(!c||c.ratio<.08||c.ratio>.97||c.fit<.86||c.border>.55)continue;c.sc=c.ratio*c.fit**3*(1-c.border*.6);if(!best||c.sc>best.sc)best=c}
+ const inside=q=>q.every((a,i)=>{const b=q[(i+1)%4];return (b[0]-a[0])*(h/2-a[1])-(b[1]-a[1])*(w/2-a[0])>=0});
+ for(const c of cands){if(!c||c.ratio<.18||c.ratio>.97||c.fit<.86||c.border>.55||!inside(c.q))continue;c.sc=c.ratio*c.fit**3*(1-c.border*.6);if(!best||c.sc>best.sc)best=c}
  if(!best)return full(src);
  const sx=src.width/w,sy=src.height/h;
  return best.q.map(([x,y])=>[Math.min(src.width,Math.max(0,x*sx)),Math.min(src.height,Math.max(0,y*sy))])}
@@ -512,6 +515,7 @@ async function sample(){
  S.pages.push(p);S.sel=0;renderStrip();process(p);drawStage();syncPanel()}
 
 $('mo').textContent=AR(+$('margin').value)+'٪';$('margin').disabled=!$('crop').checked;
+if(/github\.io$/.test(location.hostname))$('toNotes').href='../notes/';
 syncPanel();drawStage();summary();sample();
 }
 </script>
