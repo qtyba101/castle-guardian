@@ -268,13 +268,12 @@ async function startCam(){
 const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function detect(now){const vid=$('vid');if(!rec||vid.readyState<2||now-lastDet<55)return;lastDet=now;
   let res;try{res=rec.recognizeForVideo(vid,now)}catch(e){return}
-  const c=$('lm').getContext('2d');c.clearRect(0,0,320,240);const lm=res.landmarks?.[0];
-  if(lm){c.strokeStyle='#ffc94a';c.lineWidth=3;c.beginPath();for(const[a,b]of HC){c.moveTo(lm[a].x*320,lm[a].y*240);c.lineTo(lm[b].x*320,lm[b].y*240)}c.stroke();c.fillStyle='#fff';for(const p of lm){c.beginPath();c.arc(p.x*320,p.y*240,3,0,7);c.fill()}}
+  const c=$('lm').getContext('2d');c.clearRect(0,0,320,240);for(const lm of res.landmarks||[]){c.strokeStyle='#ffc94a';c.lineWidth=3;c.beginPath();for(const[a,b]of HC){c.moveTo(lm[a].x*320,lm[a].y*240);c.lineTo(lm[b].x*320,lm[b].y*240)}c.stroke();c.fillStyle='#fff';for(const p of lm){c.beginPath();c.arc(p.x*320,p.y*240,3,0,7);c.fill()}}
   const hands=(res.gestures||[]).map((gs,k)=>({name:gs[0]&&gs[0].score>.6?gs[0].categoryName:'None',lm:res.landmarks[k]}));
   let mv=null,atk='None';
   for(const h of hands){if(h.name==='Thumb_Up'||h.name==='Thumb_Down'){if(!mv)mv=h}else if(h.name!=='None'&&atk==='None')atk=h.name}
   if(mv){const sx=.5-mv.lm[0].x,a=Math.abs(sx);hm.z=mv.name==='Thumb_Up'?1:-.7;hm.turn=a<.08?0:Math.sign(sx)*Math.min(1,(a-.08)/.22);hm.t=now;
-    c.fillStyle='#4ade80';c.font='bold 22px sans-serif';c.fillText(hm.turn>0?'⟶':hm.turn<0?'⟵':'↑',150,30)}
+    c.fillStyle='#4ade80';c.font='bold 22px sans-serif';c.fillText(hm.turn>0?'⟵':hm.turn<0?'⟶':'↑',150,30)}
   if(atk===prevG)stab++;else{stab=1;prevG=atk;if(atk!==lastAtk)armed={}}
   let label;
   if(mv)label=(mv.name==='Thumb_Up'?'🚶 مشي':'↩️ رجوع')+(hm.turn>.1?' · يمين':hm.turn<-.1?' · يسار':'');
