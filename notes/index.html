@@ -112,13 +112,23 @@ label.c input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
 .box .bt{font-weight:700;color:var(--bl);margin-bottom:.25em;font-size:.95em}
 .k-important{--bl:#ff5a1f;--bf:#fff2ea}.k-note{--bl:#1f3dff;--bf:#eef3ff}.k-law{--bl:#138a43;--bf:#eaf8ef}.k-definition{--bl:#7b3fc4;--bf:#f4edff}
 .k-example{--bl:#596080;--bf:#f4f5f8}.k-warning{--bl:#d32f2f;--bf:#fdeded}.k-tip{--bl:#b38600;--bf:#fff8d9}
+.k-gray{--bl:#d3d7e3;--bf:#f1f2f6}.k-yellow{--bl:#e8c84a;--bf:#fff8d6}.k-blue{--bl:#9db8f0;--bf:#eaf2ff}.k-green{--bl:#93cfa9;--bf:#e8f7ee}.k-pink{--bl:#efa3c4;--bf:#fdecf3}.k-purple{--bl:#c3a6ee;--bf:#f3ecff}
+.box.k-gray,.box.k-yellow,.box.k-blue,.box.k-green,.box.k-pink,.box.k-purple{border-width:1px;padding:.55em 1em .2em}
+.nt .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin:.4em 0}
+.nt .col{padding-inline-end:.9em}.nt .col+.col{padding-inline:.9em 0;border-inline-start:2px solid #c9cee0}
+.nt .col .box{margin:.5em 0}
+.nt[data-bg="1"] h2{background:var(--h1);color:#fff;border:0;padding:.3em .7em;border-radius:8px}
+.nt[data-bg="1"] h3{background:var(--h3b);padding:.2em .6em;border-radius:6px}
+.nt[data-bg="1"] h4{background:#f1f2f6;padding:.15em .55em;border-radius:6px;display:inline-block}
+.nt{--h3b:#e6ecff}.nt[data-th=academic]{--h3b:#e6ecff}.nt[data-th=print]{--h3b:#ececec}
+.nt[data-th=print] .k-gray,.nt[data-th=print] .k-yellow,.nt[data-th=print] .k-blue,.nt[data-th=print] .k-green,.nt[data-th=print] .k-pink,.nt[data-th=print] .k-purple{--bl:#bbb;--bf:#f2f2f2}
 .nt[data-th=academic] .box{--bl:#1f3dff;--bf:#f3f6ff}.nt[data-th=academic] .k-important,.nt[data-th=academic] .k-warning{--bl:#c62828;--bf:#fdf1f1}
 .nt[data-th=print] .box{--bl:#000;--bf:#f4f4f4}
 .nt table{border-collapse:collapse;width:100%;margin:.6em 0 .9em}
 .nt th,.nt td{border:1px solid #9aa0b8;padding:.3em .6em;text-align:start;vertical-align:top}
 .nt th{background:#eef1fb;font-weight:700}.nt[data-th=print] th{background:#eee}
 .nt figure{margin:.8em 0;text-align:center}
-.nt figure img{max-width:100%;max-height:430px;border-radius:6px;border:1px solid #e3e6f0}
+.nt figure img{max-width:100%;max-height:24em;border-radius:6px;border:1px solid #e3e6f0}
 .nt figcaption{font-size:.85em;color:#5a6080}
 .nt hr{border:0;border-top:1.5px dashed #b6bccf;margin:1em 0}
 .nt ul,.nt ol{margin:0 0 .7em;padding:0;list-style:none}
@@ -201,7 +211,8 @@ label.c input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acc)}
    <label class="f" style="margin-top:12px">حجم الخط <select id="fs"><option value="15">صغير</option><option value="16" selected>متوسط</option><option value="17.5">كبير</option></select></label>
    <label class="c"><input type="checkbox" id="toc" checked> فهرس في أول المستند</label>
    <label class="c"><input type="checkbox" id="sum" checked> صفحة «ملخّص القوانين» في النهاية</label>
-   <label class="c"><input type="checkbox" id="pnum" checked> ترقيم الصفحات</label>
+   <label class="c"><input type="checkbox" id="bg" checked> خلفيات ملوّنة: رمادي للكتابة، شريط ملوّن للعناوين</label>
+   <label class="c"><input type="checkbox" id="pnum" checked> ترقيم الصفحات بنفس ترتيب صفحات الدفتر</label>
   </div>
   <div>
    <h3>التصدير</h3>
@@ -226,7 +237,7 @@ let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on'
 const S={pages:[],sel:-1,view:'rev',th:'pen',busy:false,ctl:null,uid:Date.now()};
 
 /* ---------- settings ---------- */
-const OPT=['tier','clean','title','fs','toc','sum','pnum'];
+const OPT=['tier','clean','title','fs','toc','sum','pnum','bg'];
 try{const v=JSON.parse(localStorage.getItem('notes-prefs')||'{}');for(const k of OPT)if(k in v){const e=$(k);if(e.type==='checkbox')e.checked=v[k];else e.value=v[k]}if(v.th)S.th=v.th}catch(e){}
 function savePrefs(){const v={th:S.th};for(const k of OPT){const e=$(k);v[k]=e.type==='checkbox'?e.checked:e.value}try{localStorage.setItem('notes-prefs',JSON.stringify(v))}catch(e){}}
 
@@ -247,11 +258,16 @@ function runs(s,st={}){const out=[],re=new RegExp(RX.source,'g');let k=0,m;const
   else out.push(...runs(m[7],{...st,unc:1}))}
  txt(s.slice(k));return out}
 function parse(md){const L=String(md||'').replace(/\r/g,'').replace(/^```\w*\n?|\n?```\s*$/g,'').split('\n');let i=0;
- const blocks=inBox=>{const out=[];let para=[];const flush=()=>{if(para.length){out.push({t:'p',lines:para});para=[]}};
+ const COL=/^<<<\s*cols?\s*>>>$/i,NEXT=/^<<<\s*next\s*>>>$/i,END=/^<<<\s*end\s*>>>$/i;
+ const blocks=(inBox,stop)=>{const out=[];let para=[];const flush=()=>{if(para.length){out.push({t:'p',lines:para});para=[]}};
   while(i<L.length){const l=L[i].trim();let m;
+   if(stop&&stop.test(l)){flush();return out}
    if(inBox&&/^:::\s*$/.test(l)){i++;flush();return out}
    if(!l){flush();i++;continue}
-   if(!inBox&&(m=l.match(/^:::\s*([a-z]+)\s*(.*)$/i))){flush();i++;out.push({t:'box',kind:m[1].toLowerCase(),title:m[2].trim(),kids:blocks(true)});continue}
+   if(COL.test(l)&&!stop&&!inBox){flush();i++;const a=blocks(false,/^<<<\s*(next|end)\s*>>>$/i);let b=[];
+    if(i<L.length&&NEXT.test(L[i].trim())){i++;b=blocks(false,END)}if(i<L.length&&END.test(L[i].trim()))i++;out.push({t:'cols',cols:[a,b]});continue}
+   if(/^<<<.*>>>$/.test(l)){flush();i++;continue}
+   if(!inBox&&(m=l.match(/^:::\s*([a-z]+)\s*(.*)$/i))){flush();i++;out.push({t:'box',kind:m[1].toLowerCase(),title:m[2].trim(),kids:blocks(true,stop)});continue}
    if(/^:::\s*$/.test(l)){flush();i++;continue}
    if((m=l.match(/^(#{1,3})\s+(.*)$/))){flush();out.push({t:'h',lvl:m[1].length,s:m[2]});i++;continue}
    if(l.startsWith('$$')){flush();let tex=l.slice(2).trim();i++;
@@ -264,12 +280,17 @@ function parse(md){const L=String(md||'').replace(/\r/g,'').replace(/^```\w*\n?|
    if(isU(l)||isO(l)){flush();const ord=isO(l),items=[];while(i<L.length){const x=L[i].trim();if(!(ord?isO(x):isU(x)))break;items.push(x.replace(ord?/^[0-9٠-٩]+[.)\-]\s+/:/^[-*•]\s+/,''));i++}out.push({t:ord?'ol':'ul',items});continue}
    para.push(l);i++}
   flush();return out};
- return blocks(false)}
+ return blocks(false,null)}
+/* soft background panels: every run of ordinary writing between headings and boxes sits on a tinted panel */
+const PLAIN=new Set(['p','ul','ol','math','table','hr']);
+function prep(bl){const bg=$('bg').checked,out=[];let run=[];const flush=()=>{if(run.length){out.push(bg?{t:'box',kind:'gray',title:'',kids:run}:{t:'grp',kids:run});run=[]}};
+ for(const b of bl){if(b.t==='cols'){flush();out.push({t:'cols',cols:b.cols.map(prep)})}else if(PLAIN.has(b.t))run.push(b);else{flush();out.push(b)}}
+ flush();return bg?out:out.flatMap(b=>b.t==='grp'?b.kids:[b])}
 function dirOf(md){const t=String(md).replace(/\$[^$]*\$/g,''),a=(t.match(/[\u0600-\u06FF]/g)||[]).length,l=(t.match(/[A-Za-z]/g)||[]).length;return a>=l*.6?'rtl':'ltr'}
 
 /* ---------- structure → HTML ---------- */
-const KIND={important:'هام',note:'ملاحظة',law:'قانون',definition:'تعريف',example:'مثال',warning:'تنبيه',tip:'فائدة'};
-const KIND_EN={important:'Important',note:'Note',law:'Law',definition:'Definition',example:'Example',warning:'Warning',tip:'Tip'};
+const KIND={important:'هام',note:'ملاحظة',law:'قانون',definition:'تعريف',example:'مثال',warning:'تنبيه',tip:'فائدة',gray:'',yellow:'',blue:'',green:'',pink:'',purple:''};
+const KIND_EN={important:'Important',note:'Note',law:'Law',definition:'Definition',example:'Example',warning:'Warning',tip:'Tip',gray:'',yellow:'',blue:'',green:'',pink:'',purple:''};
 function tex(t,disp){try{return(disp?'':'<bdi class="im" dir="ltr">')+katex.renderToString(t,{displayMode:disp,throwOnError:false,strict:false,output:'html'})+(disp?'':'</bdi>')}catch(e){return `<code>${esc(t)}</code>`}}
 function inl(s){return runs(s).map(r=>{let h=r.math!=null?tex(r.math,false):esc(r.s);if(r.color)h=`<span class="c-${r.color}">${h}</span>`;if(r.b)h=`<b>${h}</b>`;if(r.hl)h=`<mark>${h}</mark>`;if(r.unc)h=`<span class="unc" title="غير واضحة في الأصل — راجعها">${h}</span>`;return h}).join('')}
 function figURL(p,b){if(!p||!p.img||b.length<4)return'';p.figs=p.figs||{};const k=b.join(',');if(p.figs[k])return p.figs[k];
@@ -279,12 +300,13 @@ function blockHtml(b,p,ltr){switch(b.t){
  case'h':return `<h${b.lvl+1}>${inl(b.s)}</h${b.lvl+1}>`;
  case'p':return `<p>${b.lines.map(inl).join('<br>')}</p>`;
  case'math':return `<div class="eq">${tex(b.tex,true)}</div>`;
- case'box':{const k=KIND[b.kind]?b.kind:'note',lab=(ltr?KIND_EN:KIND)[k];return `<section class="box k-${k}"><div class="bt">${esc(lab)}${b.title?' · '+inl(b.title):''}</div>${b.kids.map(x=>blockHtml(x,p,ltr)).join('')}</section>`}
+ case'box':{const k=b.kind in KIND?b.kind:'note',lab=(ltr?KIND_EN:KIND)[k],t=[lab&&esc(lab),b.title&&inl(b.title)].filter(Boolean).join(' · ');return `<section class="box k-${k}">${t?`<div class="bt">${t}</div>`:''}${b.kids.map(x=>blockHtml(x,p,ltr)).join('')}</section>`}
+ case'cols':{const d=ltr?'ltr':'rtl',c=x=>`<div class="col">${x.map(y=>blockHtml(y,p,ltr)).join('')}</div>`;return `<div class="cols" dir="${d}">${ltr?c(b.cols[1])+c(b.cols[0]):c(b.cols[0])+c(b.cols[1])}</div>`}
  case'ul':case'ol':return `<${b.t}>${b.items.map((x,i)=>`<li><span class="lm">${b.t==='ol'?(ltr?i+1:AR(i+1))+'.':'•'}</span>${inl(x)}</li>`).join('')}</${b.t}>`;
  case'table':return `<table>${b.rows.map((r,i)=>`<tr>${r.map(c=>i?`<td>${inl(c)}</td>`:`<th>${inl(c)}</th>`).join('')}</tr>`).join('')}</table>`;
  case'fig':{const u=figURL(p,b.b);return u?`<figure><img src="${u}" alt=""><figcaption>${inl(b.cap)}</figcaption></figure>`:(b.cap?`<p><i>[${inl(b.cap)}]</i></p>`:'')}
  case'hr':return '<hr>'}return''}
-function setNt(el,dir){el.dataset.th=S.th;el.style.setProperty('--fs',$('fs').value+'px');el.dir=dir}
+function setNt(el,dir){el.dataset.th=S.th;el.dataset.bg=$('bg').checked?'1':'';el.style.setProperty('--fs',$('fs').value+'px');el.dir=dir}
 
 /* ---------- strip ---------- */
 const ico=(d,cls)=>`<svg class="${cls||''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
@@ -309,7 +331,7 @@ function showPage(){const p=cur();document.body.classList.toggle('none',!p);$('e
  ED.value=p.md;drawTyped();if(S.view==='doc')layoutDoc()}
 function drawTyped(){const p=cur(),el=$('typed');if(!p)return;setNt(el,dirOf(p.md));
  if(!p.md){el.innerHTML=`<p style="color:#7a809a;padding-top:20px">${p.status==='busy'?'تقرأ الصفحة الآن… يظهر النص هنا أثناء الكتابة.':'لم تُقرأ هذه الصفحة بعد. اضغط «حوّل الصفحات».'}</p>`}
- else el.innerHTML=parse(p.md).map(b=>blockHtml(b,p,el.dir==='ltr')).join('')+(p.status==='busy'?'<p class="live"></p>':'');
+ else el.innerHTML=prep(parse(p.md)).map(b=>blockHtml(b,p,el.dir==='ltr')).join('')+(p.status==='busy'?'<p class="live"></p>':'');
  const u=(p.md.match(/\[\[\?/g)||[]).length;$('flag').textContent=u?`${AR(u)} موضع غير واضح — مظلّل بالأصفر`:''}
 let et;ED.addEventListener('input',()=>{const p=cur();if(!p||p.status==='busy')return;p.md=ED.value;if(p.status==='new'&&p.md.trim())p.status='done';clearTimeout(et);et=setTimeout(()=>{drawTyped();paintItem(p);persist(p);docDirty()},180)});
 $('edit').onclick=()=>{const on=!$('work').classList.contains('editing');$('work').classList.toggle('editing',on);$('edit').classList.toggle('on',on);$('edit').textContent=on?'عرض النتيجة':'تعديل النص';if(on){ED.value=cur()?.md||'';ED.focus()}else drawTyped()};
@@ -326,21 +348,24 @@ async function layoutDoc(force){if(!dirty&&!force)return;dirty=false;await ready
  const flow=(htmls,dir)=>{let sb=sheet(dir);for(const h of htmls){const t=document.createElement('template');t.innerHTML=h;const el=t.content.firstElementChild;if(!el)continue;sb.append(el);
    if(sb.scrollHeight>sb.clientHeight+1&&sb.children.length>1){el.remove();sb=sheet(dir);sb.append(el)}
    if(sb.scrollHeight>sb.clientHeight+1)sb.parentNode.classList.add('tall');
-   el.querySelectorAll?.('h2,h3,h4').forEach(x=>{if(x.closest('.box'))return;heads.push({lvl:+x.tagName[1]-1,html:x.innerHTML,el:x})});
-   if(el.matches('h2,h3,h4'))heads.push({lvl:+el.tagName[1]-1,html:el.innerHTML,el})}};
- const title=$('title').value.trim();
- pages.forEach((p,pi)=>{const dir=dirOf(p.md),ltr=dir==='ltr',bl=parse(p.md);
-  const hs=bl.map(b=>blockHtml(b,p,ltr));if(pi===0&&title&&!$('toc').checked)hs.unshift(`<div class="dt">${esc(title)}</div>`);flow(hs,dir);
-  bl.forEach(b=>{if(b.t==='box'&&b.kind==='law')laws.push({b,p,n:S.pages.indexOf(p)+1})})});
+}};
+ const title=$('title').value.trim(),content=[];
+ for(const [pi,p] of pages.entries()){const n=S.pages.indexOf(p)+1,dir=dirOf(p.md),ltr=dir==='ltr',bl=prep(parse(p.md)),sb=sheet(dir),sh=sb.parentNode;sh.dataset.pn=n;content.push(sh);
+  sb.innerHTML=(pi===0&&title&&!$('toc').checked?`<div class="dt">${esc(title)}</div>`:'')+bl.map(b=>blockHtml(b,p,ltr)).join('');
+  await Promise.all([...sb.querySelectorAll('img')].map(im=>im.decode().catch(()=>{})));
+  let fs=+$('fs').value;while(sb.scrollHeight>sb.clientHeight+1&&fs>10){fs-=.5;sh.style.setProperty('--fs',fs+'px')}
+  if(sb.scrollHeight>sb.clientHeight+1)sh.classList.add('tall');
+  sb.querySelectorAll('h2,h3,h4').forEach(x=>{if(!x.closest('.box'))heads.push({lvl:+x.tagName[1]-1,html:x.innerHTML,el:x,n})});
+  const walk=a=>a.forEach(b=>{if(b.t==='box'&&b.kind==='law')laws.push({b,p,n});if(b.t==='cols')b.cols.forEach(walk)});walk(bl)}
  if($('sum').checked&&laws.length){const ltr=mainDir==='ltr';flow([`<h2>${ltr?'Formula summary':'ملخّص القوانين'}</h2>`,...laws.map(x=>blockHtml(x.b,x.p,ltr)+`<div class="src">${ltr?'From page '+x.n:'من صفحة '+AR(x.n)}</div>`)],mainDir)}
  if($('toc').checked&&(heads.length||title)){const first=sheets[0];const ltr=mainDir==='ltr';
   const keep=sheets.slice();doc.replaceChildren();sheets.length=0;
   const items=heads.map((h,i)=>`<a href="#" data-h="${i}" class="l${h.lvl}"><span>${h.html}</span><span></span><span class="pg"></span></a>`);
   flow([...(title?[`<div class="dt">${esc(title)}</div>`]:[]),`<h2 style="border:0">${ltr?'Contents':'الفهرس'}</h2>`,`<div class="toc">${items.join('')}</div>`],mainDir);
   const tocN=sheets.length;keep.forEach(s=>{doc.append(s);sheets.push(s)});
-  heads.forEach((h,i)=>{const n=sheets.indexOf(h.el.closest('.sheet'))+1,a=doc.querySelector(`.toc a[data-h="${i}"] .pg`);if(a)a.textContent=ltr?n:AR(n)});
+  heads.forEach((h,i)=>{const a=doc.querySelector(`.toc a[data-h="${i}"] .pg`);if(a)a.textContent=ltr?h.n:AR(h.n)});
   doc.querySelectorAll('.toc a').forEach(a=>a.onclick=e=>{e.preventDefault();heads[+a.dataset.h].el.scrollIntoView({behavior:'smooth',block:'start'})});void tocN;void first}
- sheets.forEach((s,i)=>{s.querySelector('.pf').textContent=$('pnum').checked?(mainDir==='ltr'?String(i+1):AR(i+1)):''});
+ sheets.forEach(s=>{const n=+s.dataset.pn||0;s.querySelector('.pf').textContent=$('pnum').checked&&n?(dirOf(s.textContent)==='ltr'?String(n):AR(n)):''});
  if(!sheets.length){doc.innerHTML='<p style="text-align:center;color:#7a809a;padding:40px">لا توجد صفحات مقروءة بعد.</p>'}
  fitDoc()}
 function fitDoc(){const w=$('docv').clientWidth-24;$('doc').style.zoom=w<794?String(w/794):'1'}
@@ -360,6 +385,8 @@ Display equation on its own line: $$...$$ (one equation per line; use \\begin{al
 Chemistry: \\ce{...} inside $...$, e.g. $\\ce{2H2 + O2 -> 2H2O}$.
 **bold** for words the student underlined or emphasised. ==text== for highlighter marker.
 {red:text}, {blue:text}, {green:text}, {orange:text}, {purple:text} for anything written in a pen color different from the main pen (math allowed inside). The main pen color is plain text.
+TWO-COLUMN PAGES: if the page is split into two halves side by side (a vertical line down the middle, or two separate side-by-side blocks), KEEP THE SPLIT EXACTLY: a line <<<cols>>>, then everything written in the RIGHT half, then a line <<<next>>>, then everything written in the LEFT half, then a line <<<end>>>. Never move content between halves and never merge them. Content spanning the full width (for example a title across the top, or a full-width part below) stays outside the column block, in its place. A page can have several column blocks.
+Shaded areas without a label (the student colored the background or used a highlighter block): a box with KIND gray, yellow, blue, green, pink or purple, matching the color.
 Boxes: a line ":::KIND optional title", the content lines, then a line ":::". KIND is one of: important (marked important, هام, مهم, ! or stars), note (ملاحظة, note, N.B.), law (a framed or highlighted formula, rule or law, قانون, قاعدة), definition (تعريف), example (مثال, solved exercise, تمرين محلول), warning (تنبيه, انتبه, common mistake), tip (فائدة, trick). Use a box wherever the page has a frame, cloud, shaded area or such a label. Boxes do not nest.
 Lists: "- item" or "1. item". Tables: markdown tables with | separators.
 Drawings, graphs, circuits, diagrams, geometry figures, structures that cannot be typed: one line "[figure x0,y0,x1,y1 | short caption in the page language]" with the drawing's bounding box in image 1, coordinates 0-1000 (x from the left edge, y from the top edge), generous margins.
@@ -424,7 +451,7 @@ addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])];if(f.leng
 /* ---------- options ---------- */
 function paintThemes(){document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.th===S.th))}
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.th=b.dataset.th;paintThemes();savePrefs();drawTyped();docDirty()});
-for(const id of['fs','toc','sum','pnum'])$(id).addEventListener('change',()=>{savePrefs();drawTyped();docDirty()});
+for(const id of['fs','toc','sum','pnum','bg'])$(id).addEventListener('change',()=>{savePrefs();drawTyped();docDirty()});
 $('title').addEventListener('input',()=>{savePrefs();docDirty()});$('tier').onchange=$('clean').onchange=savePrefs;
 
 /* ---------- saving files ---------- */
@@ -458,8 +485,9 @@ $('pdf').onclick=async()=>{const done=busyBtn($('pdf'),'تجهيز…');
 /* ---------- Word (.docx) with native, editable equations ---------- */
 const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const PAL={pen:{red:'D32F2F',blue:'1E4FD8',green:'138A43',orange:'E06C00',purple:'7B3FC4',black:'111111',h1:'1F3DFF',h2:'0E1330'},academic:{red:'C62828',blue:'1F3DFF',green:'1F3DFF',orange:'1F3DFF',purple:'1F3DFF',black:'111111',h1:'0E1330',h2:'1F3DFF'},print:{red:'000000',blue:'000000',green:'000000',orange:'000000',purple:'000000',black:'000000',h1:'000000',h2:'000000'}};
-const BOXC={important:['FFF2EA','FF5A1F'],note:['EEF3FF','1F3DFF'],law:['EAF8EF','138A43'],definition:['F4EDFF','7B3FC4'],example:['F4F5F8','596080'],warning:['FDEDED','D32F2F'],tip:['FFF8D9','B38600']};
-const boxc=k=>S.th==='print'?['F4F4F4','000000']:S.th==='academic'?(k==='important'||k==='warning'?['FDF1F1','C62828']:['F3F6FF','1F3DFF']):BOXC[k]||BOXC.note;
+const BOXC={gray:['F1F2F6','D3D7E3'],yellow:['FFF8D6','E8C84A'],blue:['EAF2FF','9DB8F0'],green:['E8F7EE','93CFA9'],pink:['FDECF3','EFA3C4'],purple:['F3ECFF','C3A6EE'],important:['FFF2EA','FF5A1F'],note:['EEF3FF','1F3DFF'],law:['EAF8EF','138A43'],definition:['F4EDFF','7B3FC4'],example:['F4F5F8','596080'],warning:['FDEDED','D32F2F'],tip:['FFF8D9','B38600']};
+const SOFT=new Set(['gray','yellow','blue','green','pink','purple']);
+const boxc=k=>S.th==='print'?(SOFT.has(k)?['F2F2F2','BBBBBB']:['F4F4F4','000000']):SOFT.has(k)?BOXC[k]:S.th==='academic'?(k==='important'||k==='warning'?['FDF1F1','C62828']:['F3F6FF','1F3DFF']):BOXC[k]||BOXC.note;
 const ACC={'→':'⃗','⃗':'⃗','^':'̂','ˆ':'̂','˙':'̇','~':'̃','˜':'̃','¨':'̈','ˇ':'̌'};
 const mr=(t,plain)=>`<m:r>${plain?'<m:rPr><m:sty m:val="p"/></m:rPr>':''}<m:t xml:space="preserve">${X(t)}</m:t></m:r>`;
 function om(n){if(!n)return'';const t=n.tagName.toLowerCase(),K=[...n.children],all=()=>K.map(om).join(''),e=x=>`<m:e>${om(x)}</m:e>`;
@@ -504,28 +532,35 @@ function docxWriter(){const P=PAL[S.th],media=[];let fig=0;
   case'table':return tbl(b.rows,rtl,true);
   case'fig':return figure(p,b,rtl);
   case'hr':return para('',{bdr:'<w:pBdr><w:bottom w:val="dashed" w:sz="8" w:space="1" w:color="B6BCCF"/></w:pBdr>'});
-  case'box':{const k=KIND[b.kind]?b.kind:'note',[fill,line]=boxc(k),lab=(rtl?KIND:KIND_EN)[k],B=['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="12" w:space="0" w:color="${line}"/>`).join('');
-   let inner=para(run({s:lab+(b.title?' · ':'')},{b:1,color:line})+(b.title?rs(b.title,{b:1,color:line}):''),{rtl,keep:1})+b.kids.map(x=>block(x,p,rtl)).join('');if(/<\/w:tbl>$/.test(inner))inner+=para('');
+  case'cols':{const cell=a=>{let h=a.map(x=>block(x,p,rtl)).join('')||para('',{rtl});if(!/<\/w:p>$/.test(h))h+=para('');return `<w:tc><w:tcPr><w:tcW w:w="4819" w:type="dxa"/></w:tcPr>${h}</w:tc>`};
+   return `<w:tbl><w:tblPr>${rtl?'<w:bidiVisual/>':''}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders><w:insideV w:val="single" w:sz="12" w:space="0" w:color="C9CEE0"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="140" w:type="dxa"/><w:right w:w="140" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="4819"/><w:gridCol w:w="4819"/></w:tblGrid><w:tr>${rtl?cell(b.cols[0])+cell(b.cols[1]):cell(b.cols[0])+cell(b.cols[1])}</w:tr></w:tbl>`+para('',{rtl})}
+  case'box':{const k=b.kind in KIND?b.kind:'note',[fill,line]=boxc(k),lab=(rtl?KIND:KIND_EN)[k],thin=!lab,B=['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="${thin?6:12}" w:space="0" w:color="${line}"/>`).join('');
+   const head=[lab,b.title].filter(Boolean);
+   let inner=(head.length?para(run({s:lab+(lab&&b.title?' · ':'')},{b:1,color:line})+(b.title?rs(b.title,{b:1,color:line}):''),{rtl,keep:1}):'')+b.kids.map(x=>block(x,p,rtl)).join('');if(!inner)inner=para('');if(/<\/w:tbl>$/.test(inner))inner+=para('');
    return `<w:tbl><w:tblPr>${rtl?'<w:bidiVisual/>':''}<w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${B}</w:tblBorders><w:tblCellMar><w:top w:w="80" w:type="dxa"/><w:left w:w="180" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:right w:w="180" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="9638"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="5000" w:type="pct"/><w:shd w:val="clear" w:color="auto" w:fill="${fill}"/></w:tcPr>${inner}</w:tc></w:tr></w:tbl>`+para('',{rtl})}}return''};
  return{para,rs,block,media,P}}
 $('docx').onclick=async()=>{const done=busyBtn($('docx'),'تجهيز…');
  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const W=docxWriter(),pages=S.pages.filter(p=>p.md&&p.md.trim()),all=pages.map(p=>p.md).join('\n'),mainRtl=dirOf(all||'ا')==='rtl',title=$('title').value.trim(),brk='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-  let body='';if(title)body+=W.para(W.rs(title),{style:'Title',rtl:mainRtl});
-  if($('toc').checked){body+=W.para(W.rs(mainRtl?'الفهرس':'Contents'),{style:'TOCHeading',rtl:mainRtl})+`<w:p><w:pPr>${mainRtl?'<w:bidi/>':''}</w:pPr><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:rtl/></w:rPr><w:t>${X(mainRtl?'اضغط بزر الفأرة الأيمن هنا واختر «تحديث الحقل» لإظهار الفهرس.':'Right-click here and choose Update Field to show the contents.')}</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>`+brk}
+  const pn=$('pnum').checked,sec=o=>`<w:sectPr><w:footerReference w:type="default" r:id="${o.f||'rIdBlank'}"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>${o.start?`<w:pgNumType w:start="${o.start}"/>`:''}${mainRtl?'<w:bidi/>':''}</w:sectPr>`,endSec=o=>`<w:p><w:pPr>${sec(o)}</w:pPr></w:p>`;
+  let body='',last={};if(title)body+=W.para(W.rs(title),{style:'Title',rtl:mainRtl});
+  if($('toc').checked){body+=W.para(W.rs(mainRtl?'الفهرس':'Contents'),{style:'TOCHeading',rtl:mainRtl})+`<w:p><w:pPr>${mainRtl?'<w:bidi/>':''}</w:pPr><w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-3" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:rtl/></w:rPr><w:t>${X(mainRtl?'اضغط بزر الفأرة الأيمن هنا واختر «تحديث الحقل» لإظهار الفهرس.':'Right-click here and choose Update Field to show the contents.')}</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>`}
+  if(body)body+=endSec({});
   const laws=[];
-  pages.forEach((p,i)=>{const rtl=dirOf(p.md)==='rtl',bl=parse(p.md);body+=bl.map(b=>W.block(b,p,rtl)).join('');bl.forEach(b=>{if(b.t==='box'&&b.kind==='law')laws.push({b,p,n:S.pages.indexOf(p)+1})});if(i<pages.length-1)body+=brk});
-  if($('sum').checked&&laws.length){body+=brk+W.para(W.rs(mainRtl?'ملخّص القوانين':'Formula summary'),{style:'Heading1',rtl:mainRtl});laws.forEach(x=>{const rtl=dirOf(x.p.md)==='rtl';body+=W.block(x.b,x.p,rtl)+W.para(W.rs(mainRtl?'من صفحة '+AR(x.n):'From page '+x.n,{sz:18,color:'7A809A'}),{rtl})})}
-  const pn=$('pnum').checked,NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
-  const sect=`<w:sectPr>${pn?'<w:footerReference w:type="default" r:id="rIdFtr"/>':''}<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/>${mainRtl?'<w:bidi/>':''}</w:sectPr>`;
+  pages.forEach((p,i)=>{const n=S.pages.indexOf(p)+1,rtl=dirOf(p.md)==='rtl',bl=prep(parse(p.md));body+=bl.map(b=>W.block(b,p,rtl)).join('');
+   const walk=a=>a.forEach(b=>{if(b.t==='box'&&b.kind==='law')laws.push({b,p,n});if(b.t==='cols')b.cols.forEach(walk)});walk(bl);
+   last={f:pn?'rIdFtr':'rIdBlank',start:n};if(i<pages.length-1)body+=endSec(last)});
+  if($('sum').checked&&laws.length){body+=endSec(last);last={};body+=W.para(W.rs(mainRtl?'ملخّص القوانين':'Formula summary'),{style:'Heading1',rtl:mainRtl});laws.forEach(x=>{const rtl=dirOf(x.p.md)==='rtl';body+=W.block(x.b,x.p,rtl)+W.para(W.rs(mainRtl?'من صفحة '+AR(x.n):'From page '+x.n,{sz:18,color:'7A809A'}),{rtl})})}
+  const NS='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const sect=sec(last);
   const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${NS}><w:body>${body}${sect}</w:body></w:document>`;
-  const P=W.P,fs=Math.round(+$('fs').value*1.5),hs=(id,name,sz,col,lvl)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="${lvl==null?0:240}" w:after="120"/>${lvl!=null?`<w:outlineLvl w:val="${lvl}"/>`:''}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
-  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Arial"/><w:sz w:val="${fs}"/><w:szCs w:val="${fs+2}"/><w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="312" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs('Title','Title',48,P.h1)}${hs('Heading1','heading 1',36,P.h1,0)}${hs('Heading2','heading 2',30,P.h2,1)}${hs('Heading3','heading 3',26,P.h2,2)}${hs('TOCHeading','TOC Heading',30,P.h1)}</w:styles>`;
+  const P=W.P,fs=Math.round(+$('fs').value*1.5),bgOn=$('bg').checked,hs=(id,name,sz,col,lvl,fill)=>`<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/>${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill[0]}"/>`:''}<w:spacing w:before="${lvl==null?0:240}" w:after="120"/>${lvl!=null?`<w:outlineLvl w:val="${lvl}"/>`:''}</w:pPr><w:rPr><w:b/><w:bCs/><w:color w:val="${fill?fill[1]:col}"/><w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr></w:style>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Arial"/><w:sz w:val="${fs}"/><w:szCs w:val="${fs+2}"/><w:lang w:val="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="312" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>${hs('Title','Title',48,P.h1)}${hs('Heading1','heading 1',36,P.h1,0,bgOn&&[P.h1,'FFFFFF'])}${hs('Heading2','heading 2',30,P.h2,1,bgOn&&[S.th==='print'?'ECECEC':'E6ECFF',P.h2])}${hs('Heading3','heading 3',26,P.h2,2)}${hs('TOCHeading','TOC Heading',30,P.h1)}</w:styles>`;
   const ftr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
   const z=new window.JSZip();
-  z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`);
+  z.file('[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/footer2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`);
   z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  z.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>${W.media.map((_,i)=>`<Relationship Id="rIdImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/fig${i+1}.jpeg"/>`).join('')}</Relationships>`);
-  z.file('word/document.xml',doc);z.file('word/styles.xml',styles);z.file('word/footer1.xml',ftr);
+  z.file('word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdSty" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSet" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdFtr" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rIdBlank" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer2.xml"/>${W.media.map((_,i)=>`<Relationship Id="rIdImg${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/fig${i+1}.jpeg"/>`).join('')}</Relationships>`);
+  z.file('word/document.xml',doc);z.file('word/styles.xml',styles);z.file('word/footer1.xml',ftr);z.file('word/footer2.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p/></w:ftr>');
   z.file('word/settings.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">${$('toc').checked?'<w:updateFields w:val="true"/>':''}<m:mathPr><m:mathFont m:val="Cambria Math"/></m:mathPr></w:settings>`);
   W.media.forEach((b,i)=>z.file(`word/media/fig${i+1}.jpeg`,b));
   await saveFile(fname('docx'),await z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))}
@@ -533,6 +568,7 @@ $('docx').onclick=async()=>{const done=busyBtn($('docx'),'تجهيز…');
 
 /* ---------- example page shown before anything is added ---------- */
 const SAMPLE=`# الحركة في خط مستقيم
+<<<cols>>>
 ## أولاً: السرعة المتوسطة
 السرعة المتوسطة هي ناتج قسمة **الإزاحة** على الزمن المستغرق،
 وهي كمية {blue:متجهة} لها مقدار واتجاه.
@@ -542,6 +578,7 @@ $$\\bar{v}=\\frac{\\Delta x}{\\Delta t}=\\frac{x_2-x_1}{t_2-t_1}$$
 :::important
 وحدة السرعة في النظام الدولي {red:$\\mathrm{m/s}$} وليست $\\mathrm{km/h}$، وللتحويل نقسم على $3.6$.
 :::
+<<<next>>>
 ## ثانياً: معادلات الحركة بتسارع ثابت
 1. $v=v_0+at$
 2. $\\Delta x=v_0t+\\frac{1}{2}at^2$
@@ -550,6 +587,7 @@ $$\\bar{v}=\\frac{\\Delta x}{\\Delta t}=\\frac{x_2-x_1}{t_2-t_1}$$
 سيارة تبدأ من السكون بتسارع $a=2\\,\\mathrm{m/s^2}$، احسب سرعتها بعد $t=5\\,\\mathrm{s}$.
 **الحل:** $v=0+2\\times5=10\\,\\mathrm{m/s}$
 :::
+<<<end>>>
 | الكمية | الرمز | الوحدة |
 |---|---|---|
 | الإزاحة | $\\Delta x$ | $\\mathrm{m}$ |
