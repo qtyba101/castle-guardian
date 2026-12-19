@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>م. إبراهيم الكوسى — طاقة شمسية (نسخة احتياطية)</title>
+<meta name="claude:search" content="Solar energy engineer app: load calculator, system sizing, strings, cables, quotes, clients, stock, maintenance">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><div class="sun" aria-hidden="true"></div><div><b id="bName">م. إبراهيم الكوسى</b><span>أنظمة الطاقة الشمسية</span></div></div>
+    <nav id="nav" aria-label="الأقسام"></nav>
+    <div class="sync" id="sync">محفوظ على هذا الجهاز</div>
+  </aside>
+  <main id="main">
+    <button id="navBtn" class="ghost sm" aria-label="القائمة">☰ القائمة</button>
+    <section class="view" id="v-dash"></section><section class="view" id="v-projects"></section><section class="view" id="v-project"></section>
+    <section class="view" id="v-clients"></section><section class="view" id="v-schedule"></section><section class="view" id="v-stock"></section>
+    <section class="view" id="v-money"></section><section class="view" id="v-parts"></section><section class="view" id="v-maint"></section>
+    <section class="view" id="v-msgs"></section><section class="view" id="v-ai"></section><section class="view" id="v-faults"></section><section class="view" id="v-prefs"></section>
+  </main>
+</div>
+<div id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"><h3 id="mT"></h3><div id="mB"></div><div id="mR" class="row"></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="js/core.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/proj.js"></script>
+<script src="js/biz.js"></script>
+<script src="js/ai.js"></script>
+<script>
+  seedParts();
+  const _r=render;render=function(){_r();const n=$('#bName');if(n)n.textContent=P().eng};
+  $('#navBtn').onclick=()=>document.body.classList.toggle('navopen');
+  go(location.hash.slice(1)||'dash');setSync('local');connect();
+</script>
+</body>
+</html>

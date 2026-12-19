@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>حارس القلعة (نسخة احتياطية)</title>
+<meta name="claude:search" content="لعبة مغامرة ثلاثية الأبعاد من منظور الشخص الأول بثلاثين مرحلة وقصة لتحرير أخيك الصغير: تدافع عن قرية وقلعة ضد عفاريت وذئاب الظل وغيلان وهياكل عظمية وعملاق حمم، وتنتهي بمعركة مع تنين قرمزي. تقاتل بحركات اليد أمام الكاميرا أو بالأزرار (لكمة، كرة نار، درع، برق)، تجمع الذهب وتشتري تطويرات ودراجة وسيارة من دكان الحداد. 3D fantasy action RPG with hand-gesture combat, shop, vehicles and a dragon boss.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff6e6;--gold:#ffc94a;--red:#e2412b;--panel:#17110ce8;--line:#ffc94a44}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e0b09;color:var(--ink);font:16px/1.5 Cairo,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3,h4{font-family:Lalezar,Cairo,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:700 16px Cairo,sans-serif;border:0;border-radius:14px;min-height:44px;padding:10px 20px;cursor:pointer;color:#2a1606;background:linear-gradient(#ffd767,#f0a92a);box-shadow:0 4px 0 #9a6614,0 6px 16px #0006}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6614}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{filter:grayscale(1) brightness(.6);cursor:default}
+button.alt{background:#3a2c22;color:var(--ink);box-shadow:0 4px 0 #1c140f}
+.hide{display:none!important}
+.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffc83a 45%,#b77a10);box-shadow:inset 0 0 0 2px #a86c0a;vertical-align:-.12em}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,transparent 20%,#0b0806d9 90%);z-index:20;overflow:auto}
+.ov[hidden]{display:none}
+.card{width:min(560px,100%);max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;text-align:center;backdrop-filter:blur(8px);box-shadow:0 20px 60px #000c}
+.card h1{font-size:clamp(44px,10vw,64px);color:var(--gold);text-shadow:0 4px 24px #ff8a0060}
+.card h2{font-size:clamp(32px,7vw,42px);color:var(--gold)}
+.card p{margin:10px 0}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.err{color:#ffb39f;font-size:14px}
+.small{font-size:13px;opacity:.8}
+#chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 4px}
+.chip{padding:6px 4px;min-height:58px;border-radius:12px;font-size:12px;line-height:1.25;background:#2a2019;color:var(--ink);box-shadow:0 3px 0 #120c08}
+.chip b{display:block;font:400 22px Lalezar,sans-serif;color:var(--gold)}
+.gl{font-size:18px;font-weight:700;margin-top:6px}
+.story{max-width:620px;text-align:start}
+.story .ch{color:var(--gold);font-weight:700;font-size:14px}
+.story p{font-size:18px;line-height:1.8}
+.story .goal{background:#ffc94a1a;border-inline-start:4px solid var(--gold);padding:8px 12px;border-radius:8px;font-weight:700;font-size:16px}
+#shop .card{width:min(760px,100%)}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:10px;margin:14px 0;text-align:start}
+.item{display:flex;gap:10px;align-items:center;background:#241a13;border:1px solid #ffffff12;border-radius:14px;padding:10px}
+.ii{font-size:30px;width:46px;text-align:center;flex:none}
+.it{flex:1}.it h4{font-size:20px;color:var(--gold)}.it p{margin:2px 0;font-size:13px;opacity:.85}
+.item button{flex:none;padding:8px 12px;font-size:15px;min-width:86px}
+.pips i{display:inline-block;width:18px;height:6px;border-radius:3px;background:#ffffff26;margin-inline-end:3px}.pips i.on{background:var(--gold)}
+.own{font-size:13px;color:var(--gold)}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#top{position:absolute;top:10px;inset-inline:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+#info h3{font-size:22px;color:var(--gold)}
+#obj{font-size:14px}
+.bar{width:min(240px,40vw);height:14px;background:#3b0f0a;border-radius:8px;overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px #0008}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a3c,#ffb347);transition:width .2s}
+#tr{display:flex;gap:8px;align-items:flex-start;flex-direction:row-reverse}
+#goldb{font:400 24px Lalezar,sans-serif;color:var(--gold);display:flex;align-items:center;gap:6px;padding:6px 12px}
+#goldb.bump{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.2)}}
+#bPause{pointer-events:auto;width:44px;padding:0;background:var(--panel);color:var(--ink);box-shadow:none;border:1px solid var(--line);font-size:16px}
+#camb{position:relative;width:min(170px,28vw);border-radius:14px;overflow:hidden;background:#000;border:2px solid var(--gold);pointer-events:auto}
+#camb video,#camb canvas{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transform:scaleX(-1)}
+#camb canvas{position:absolute;inset:0}
+#gl2{position:absolute;bottom:0;inset-inline:0;background:#000b;text-align:center;font-size:12px;padding:2px 4px}
+#bossw{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:min(520px,70vw);text-align:center}
+#bossn{font:400 22px Lalezar,sans-serif;color:#ffd9c0;text-shadow:0 2px 8px #000}
+#bossw .bar{width:100%;height:12px;background:#2a0604}#bossw .bar i{background:linear-gradient(90deg,#b5160c,#ff6a2a,#ffcf5a)}
+#comp{position:absolute;top:10px;left:50%;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:700;text-shadow:0 1px 4px #000}
+#arrow{width:34px;height:34px;display:block;margin:auto;filter:drop-shadow(0 2px 4px #000)}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:2px solid #fff9;border-radius:50%;transition:transform .1s}
+#cross::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:#fff;border-radius:50%}
+#cross.hit{border-color:#ff5a3c;transform:scale(1.4) rotate(45deg)}
+#nums{position:absolute;inset:0;overflow:hidden}
+.dn{position:absolute;left:0;top:0;font:400 24px Lalezar,sans-serif;color:#ffe08a;text-shadow:0 2px 0 #7a2a00,0 0 10px #ff6a00;white-space:nowrap}
+.dn.big{font-size:34px;color:#fff1c2}
+#mv{position:absolute;bottom:14px;right:14px;display:grid;grid-template-columns:repeat(2,66px);gap:8px;pointer-events:auto;direction:ltr}
+#mv button{position:relative;overflow:hidden;width:66px;height:66px;padding:0;border-radius:50%;background:#1b1410d9;color:#fff;box-shadow:0 0 0 2px #ffc94a88;font-size:12px;line-height:1.1}
+#mv button b{display:block;font-size:24px}
+#mv button::after{content:"";position:absolute;inset:0;background:#000b;transform:scaleY(var(--cd,0));transform-origin:bottom}
+#mv button.off{opacity:.35}
+#act{position:absolute;bottom:166px;right:14px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;align-items:flex-end}
+#act button{min-height:44px;padding:6px 14px;font-size:14px;background:#1b1410d9;color:var(--ink);box-shadow:0 0 0 2px #ffc94a66}
+#pot b{color:#7dff8a;margin-inline-end:4px}
+#joy{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid #fff6;background:#fff1;display:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff8}
+#tut{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 180px));background:var(--panel);border-radius:18px;padding:10px 14px;text-align:center;border:1px solid var(--line);pointer-events:auto}
+#tut .ic{font-size:40px;line-height:1.1}
+#tut h3{font-size:22px;color:var(--gold)}
+#tut p{margin:4px 0;font-size:15px}
+#dots span{display:inline-block;width:14px;height:14px;border-radius:50%;background:#ffffff33;margin:4px}
+#dots span.on{background:var(--gold)}
+#ban{position:absolute;top:28%;left:0;right:0;text-align:center;text-shadow:0 3px 14px #000;transition:opacity .4s;opacity:0}
+#ban h2{font-size:clamp(38px,9vw,64px);color:var(--gold)}
+#ban p{margin:6px 0 0;font-size:19px}
+#hurt{position:absolute;inset:0;box-shadow:inset 0 0 140px 50px #d01000aa;opacity:0}
+#shd{position:absolute;inset:0;box-shadow:inset 0 0 90px 24px #3fa9ff77;opacity:0}
+#flash{position:absolute;inset:0;background:#e6f3ff;opacity:0}
+#keys{position:absolute;bottom:14px;left:14px;font-size:12px;background:var(--panel);border-radius:10px;padding:6px 10px;max-width:46vw}
+@media(pointer:coarse){#keys{display:none}}
+@media(max-width:640px){#mv{grid-template-columns:repeat(2,58px)}#mv button{width:58px;height:58px}#act{bottom:148px}
+  #tut{bottom:auto;top:150px;width:calc(100vw - 20px)}#tut .ic{font-size:30px}#tut h3{font-size:19px}#tut p{font-size:14px}
+  #info h3{font-size:18px}#bossw{top:118px}#chips .chip{font-size:10px}.story p{font-size:16px}}
+.wx{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.wx .wb{padding:8px 4px;font-size:14px}.wx .wb[data-t]{grid-column:1/-1}
+#chips{max-height:42vh;overflow:auto;padding:2px}
+.chap{grid-column:1/-1;text-align:start;color:var(--gold);font-weight:700;font-size:13px;margin-top:6px}
+.chip{min-height:52px}
+.who{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-top:12px;color:var(--gold)}
+.who .av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#2a2019;border:2px solid var(--line)}
+.w_r{color:#ff6a5a}.w_r .av{border-color:#a3261b;background:#2a0d0a}.w_y{color:#8fd3ff}.w_l{color:#9be08a}.w_n{color:#e8d6ff}
+#sP{min-height:4.5em}#sP.narr{font-style:italic;opacity:.85}
+#rP{white-space:pre-line}
+#glh{margin-top:6px;width:min(170px,28vw);font-size:11px;line-height:1.6;background:#000a;border-radius:10px;padding:4px 6px;text-align:center}
+#camb.rest{border-color:#7a7a7a}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="hud" class="hide">
+  <div id="top">
+    <div id="info" class="panel"><h3 id="stg">التدريب</h3><div id="obj"></div><div class="bar"><i id="hp"></i></div></div>
+    <div id="tr">
+      <div id="goldb" class="panel"><span class="coin"></span><span id="gold">٠</span></div>
+      <button id="bPause" aria-label="إيقاف مؤقت">❚❚</button>
+      <div id="camb" class="hide"><video id="vid" playsinline muted autoplay></video><canvas id="lm" width="320" height="240"></canvas><div id="gl2">يتم التحميل…</div></div>
+      <div id="glh" class="hide"><b>👍</b> مشي · <b>👎</b> رجوع<br>إيدك يمين/يسار = لف<br><b>🤟</b> اركب · نزّل إيدك = <b>💤 راحة</b></div>
+    </div>
+  </div>
+  <div id="comp" class="hide"><svg id="arrow" viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#ffc94a" stroke="#3a2006" stroke-width="1.5"/></svg><span id="cdist"></span></div>
+  <div id="bossw" class="hide"><div id="bossn"></div><div class="bar"><i id="bossb"></i></div></div>
+  <div id="cross"></div>
+  <div id="nums"></div>
+  <div id="tut" class="hide">
+    <div class="ic" id="tic">✊</div>
+    <h3 id="tti">الحركة ١ من ٤</h3>
+    <p id="tde"></p>
+    <p class="small" id="tal"></p>
+    <div id="dots"></div>
+    <button id="tgo" class="hide">ابدأ القصة</button>
+  </div>
+  <div id="ban"><h2 id="bt"></h2><p id="bs"></p></div>
+  <div id="act"><button id="ride" class="hide">اركب</button><button id="pot" aria-label="جرعة شفاء"><b>✚</b>١</button></div>
+  <div id="mv"></div>
+  <div id="keys">تحرّك WASD · التفات: اسحب بالماوس · الحركات ١ ٢ ٣ ٤ · اركب F · جرعة H · إيقاف Esc</div>
+  <div id="joy"><div id="knob"></div></div>
+  <div id="hurt"></div><div id="shd"></div><div id="flash"></div>
+</div>
+
+<div class="ov" id="menu">
+  <div class="card">
+    <h1>حارس القلعة</h1>
+    <p>سيّد الرماد خطف أخوك الصغير يزن. ٣٠ مرحلة في ٦ فصول لتحرّره. قاتل بحركات يدك أمام الكاميرا أو بالأزرار.</p>
+    <div id="chips"></div>
+    <div class="gl"><span class="coin"></span> <span class="goldv">٠</span> ذهب</div>
+    <div class="btns">
+      <button id="bStart">ابدأ القصة</button>
+      <button id="bExp" class="alt">🌲 استكشف العالم المفتوح</button>
+      <div class="row"><button id="bTrain" class="alt">تعلّم الحركات</button><button id="bShop" class="alt">دكّان الحدّاد</button></div>
+      <div class="row"><button id="bCam" class="alt">شغّل الكاميرا</button><button id="bSet" class="alt">الإعدادات</button></div>
+    </div>
+    <p class="err" id="mErr"></p>
+  </div>
+</div>
+
+<div class="ov" id="story" hidden>
+  <div class="card story">
+    <div class="ch" id="sCh"></div>
+    <h2 id="sT"></h2>
+    <div id="sWho" class="who"></div>
+    <p id="sP"></p>
+    <div class="goal" id="sG"></div>
+    <div class="btns"><button id="sGo">ابدأ</button><button id="sSkip" class="alt">تخطّي الحوار</button></div>
+  </div>
+</div>
+
+<div class="ov" id="shop" hidden>
+  <div class="card">
+    <h2>دكّان الحدّاد</h2>
+    <p>«اجمع ذهب الوحوش، وأنا أقوّي سحرك.»</p>
+    <div class="gl"><span class="coin"></span> <span class="goldv">٠</span> ذهب</div>
+    <div id="items"></div>
+    <button id="shGo">تابع</button>
+  </div>
+</div>
+
+<div class="ov" id="result" hidden>
+  <div class="card">
+    <h2 id="rT"></h2>
+    <p id="rP"></p>
+    <p class="gl" id="rG"></p>
+    <div class="btns"><button id="rA"></button><button id="rB" class="alt"></button></div>
+  </div>
+</div>
+
+<div class="ov" id="pause" hidden>
+  <div class="card">
+    <h2>استراحة</h2>
+    <div class="btns">
+      <button id="tSfx" class="alt"></button>
+      <button id="tMus" class="alt"></button>
+      <button id="tQ" class="alt"></button>
+      <div id="wx" class="wx hide"></div>
+      <button id="pRes">كمّل اللعب</button>
+      <button id="pQuit" class="alt">القائمة الرئيسية</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

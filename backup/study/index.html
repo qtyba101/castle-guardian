@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دراسة قتيبة (نسخة احتياطية)</title>
+<meta name="claude:search" content="تطبيق دراسة شخصي لطالب بكالوريا: تسجيل التراكمات ومتابعة ما انتهى منها، برنامج دراسة بالساعات والأيام يُبنى تلقائياً، مؤقت بومودورو وساعة إيقاف ومنبّه، ومساعد ذكاء اصطناعي يشرح ويلخّص ويختبر، ومشغّل تلاوات قرآن هادئة أثناء الدراسة. فيه خرائط مفاهيم من الدروس وورقة قوانين مقسومة نصفين جاهزة للطباعة وتصدير PDF، وبطاقات مراجعة وملاحظات وإحصائيات. واجهة عربية بلون أخضر غامق جانبي وأوراق بيضاء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Readex+Pro:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><b>دراسة</b><span id="hello">أهلاً قتيبة</span></div>
+    <nav id="nav"></nav>
+    <div class="sync" id="sync">محفوظ على هذا الجهاز</div>
+  </aside>
+  <main id="main">
+    <section id="v-today" class="view"></section>
+    <section id="v-backlog" class="view"></section>
+    <section id="v-plan" class="view"></section>
+    <section id="v-timer" class="view"></section>
+    <section id="v-quran" class="view"></section>
+    <section id="v-ai" class="view"></section>
+    <section id="v-maps" class="view"></section>
+    <section id="v-sheet" class="view"></section>
+    <section id="v-cards" class="view"></section>
+    <section id="v-notes" class="view"></section>
+    <section id="v-stats" class="view"></section>
+    <section id="v-prefs" class="view"></section>
+  </main>
+</div>
+<div id="focus" hidden>
+  <div class="ftask" id="fTask"></div>
+  <div class="ftime" id="fTime">٢٥:٠٠</div>
+  <div class="fphase" id="fPhase"></div>
+  <div class="frow"><button id="fToggle">إيقاف مؤقت</button><button id="fExit" class="ghost">خروج من وضع التركيز</button></div>
+</div>
+<div id="modal" hidden><div class="mbox"><h3 id="mT"></h3><div id="mB"></div><div class="mrow" id="mR"></div></div></div>
+<div id="qbar" hidden><button id="qbP" class="sm" aria-label="تشغيل">▶</button><button id="qbO" class="x"><span id="qbT"></span></button><button id="qbN" class="sm ghost" aria-label="التالي">التالي</button></div>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

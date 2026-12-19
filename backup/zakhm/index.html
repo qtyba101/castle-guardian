@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZAKHM (نسخة احتياطية)</title>
+<meta name="claude:search" content="تطبيق إدارة براند ملابس ستريت وير اسمه ZAKHM (زخم): استوديو تصاميم بستايل جوثيك ورياضي مع مولّد تصاميم وتصميم بالذكاء الاصطناعي، كنزة رياضية نص كم ثلاثية الأبعاد تدور بكل الاتجاهات، تكبير وتصغير الطبعة بالسنتيمتر، تصدير ملف طباعة PNG شفاف 300DPI وPDF بالمقاس الحقيقي وورقة مواصفات للمطبعة، رفع دقة الصور وإزالة الخلفية والتحويل لفيكتور. إدارة الطلبات من جديد للمسلّم، المخزون حسب اللون والمقاس، الشحن مع القدموس ومسارات وأجور المحافظات والدفع عند الاستلام، بوالص شحن ١٥×١٠ سم، المصاريف والأرباح بالدولار مع سعر الليرة السورية، الزبائن، الأماكن والموردين، والدروبات. واجهة عربية غامقة بالأسود والأحمر الدموي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand"><img src="brand/logo.png" alt="زخم by Qutaiba"><span>لوحة البراند</span></div>
+    <nav id="nav"></nav>
+    <div class="sync" id="sync">محفوظ على هذا الجهاز</div>
+  </aside>
+  <button id="navBtn" aria-label="القائمة">☰</button>
+  <main id="main">
+    <section id="v-designs" class="view"></section>
+    <section id="v-maker" class="view"></section>
+    <section id="v-studio" class="view"></section>
+    <section id="v-dash" class="view"></section>
+    <section id="v-orders" class="view"></section>
+    <section id="v-labels" class="view"></section>
+    <section id="v-products" class="view"></section>
+    <section id="v-ship" class="view"></section>
+    <section id="v-money" class="view"></section>
+    <section id="v-customers" class="view"></section>
+    <section id="v-places" class="view"></section>
+    <section id="v-drops" class="view"></section>
+    <section id="v-prefs" class="view"></section>
+  </main>
+</div>
+<div id="modal" hidden><div class="mbox"><h3 id="mT"></h3><div id="mB"></div><div class="mrow" id="mR"></div></div></div>
+<div id="toast" role="status"></div>
+<script src="js/core.js"></script>
+<script src="js/biz.js"></script>
+<script src="js/studio.js"></script>
+<script src="js/gen.js"></script>
+<script>
+$('#navBtn').onclick=()=>document.body.classList.toggle('navopen');
+go(location.hash.slice(1)||'dash');setSync('local');connect();refreshLogo().then(()=>{if(view==='labels'||view==='prefs')render()});
+</script>
+</body>
+</html>
