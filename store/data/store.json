@@ -1,0 +1,314 @@
+{
+ "settings": {
+  "announce": "توصيل لكل المحافظات والدفع عند الاستلام",
+  "heroTitle": "دروب زخم الجديد",
+  "heroText": "قطع ستريت وير بتصميم زخم. اختار لونك ومقاسك واطلب على واتساب.",
+  "heroImage": "",
+  "about": "براند ستريت وير سوري.",
+  "whatsapp": "",
+  "address": "",
+  "mapUrl": "",
+  "hours": "",
+  "instagram": "",
+  "facebook": "",
+  "tiktok": "",
+  "telegram": "",
+  "rate": 0,
+  "shipping": "الشحن عن طريق القدموس أو مسارات.\nالدفع عند الاستلام.",
+  "returns": "",
+  "trust": [
+   {
+    "t": "الدفع عند الاستلام",
+    "d": "بتدفع لما توصلك القطعة"
+   },
+   {
+    "t": "توصيل لكل المحافظات",
+    "d": "عن طريق القدموس أو مسارات"
+   },
+   {
+    "t": "تأكيد على واتساب",
+    "d": "منراجع معك الطلب قبل الشحن"
+   },
+   {
+    "t": "تصاميم زخم",
+    "d": "تصميم by Qutaiba"
+   }
+  ]
+ },
+ "sections": [
+  {
+   "id": "new",
+   "name": "الدروبات الجديدة",
+   "desc": "آخر القطع يلي نزلت"
+  },
+  {
+   "id": "summer",
+   "name": "الصيف",
+   "desc": "كنزات نص كم خفيفة"
+  },
+  {
+   "id": "winter",
+   "name": "الشتاء",
+   "desc": "هوديات وكنزات للبرد"
+  },
+  {
+   "id": "basics",
+   "name": "الأساسيات",
+   "desc": "قطع بتنلبس كل يوم"
+  }
+ ],
+ "products": [
+  {
+   "id": "sample-6",
+   "sample": true,
+   "name": "كنزة زخم السوداء",
+   "type": "كنزة نص كم",
+   "desc": "قطعة نموذجية لعرض شكل المتجر. بدّلها بقطعك من تطبيق الإدارة.",
+   "price": 12,
+   "old": 0,
+   "sections": [
+    "new",
+    "summer"
+   ],
+   "colors": [
+    {
+     "n": "أسود",
+     "c": "#19191b"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "stock": {
+    "أسود|M": 5,
+    "أسود|L": 5,
+    "أسود|XL": 5
+   },
+   "images": [
+    "media/sample-tee-black.webp"
+   ],
+   "video": "",
+   "videoUrl": "",
+   "fabric": "",
+   "fit": "",
+   "care": "",
+   "chart": {},
+   "dropAt": "",
+   "featured": false,
+   "hidden": false,
+   "created": 6
+  },
+  {
+   "id": "sample-5",
+   "sample": true,
+   "name": "هودي زخم الأسود",
+   "type": "هودي",
+   "desc": "قطعة نموذجية لعرض شكل المتجر. بدّلها بقطعك من تطبيق الإدارة.",
+   "price": 25,
+   "old": 0,
+   "sections": [
+    "new",
+    "winter"
+   ],
+   "colors": [
+    {
+     "n": "أسود",
+     "c": "#19191b"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "stock": {
+    "أسود|M": 5,
+    "أسود|L": 5,
+    "أسود|XL": 5
+   },
+   "images": [
+    "media/sample-hood-black.webp"
+   ],
+   "video": "",
+   "videoUrl": "",
+   "fabric": "",
+   "fit": "",
+   "care": "",
+   "chart": {},
+   "dropAt": "",
+   "featured": false,
+   "hidden": false,
+   "created": 5
+  },
+  {
+   "id": "sample-4",
+   "sample": true,
+   "name": "كنزة زخم البيضا",
+   "type": "كنزة نص كم",
+   "desc": "قطعة نموذجية لعرض شكل المتجر. بدّلها بقطعك من تطبيق الإدارة.",
+   "price": 12,
+   "old": 0,
+   "sections": [
+    "new",
+    "summer",
+    "basics"
+   ],
+   "colors": [
+    {
+     "n": "أبيض",
+     "c": "#ece9e4"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "stock": {
+    "أبيض|M": 5,
+    "أبيض|L": 5,
+    "أبيض|XL": 5
+   },
+   "images": [
+    "media/sample-tee-white.webp"
+   ],
+   "video": "",
+   "videoUrl": "",
+   "fabric": "",
+   "fit": "",
+   "care": "",
+   "chart": {},
+   "dropAt": "",
+   "featured": false,
+   "hidden": false,
+   "created": 4
+  },
+  {
+   "id": "sample-3",
+   "sample": true,
+   "name": "هودي زخم الخمري",
+   "type": "هودي",
+   "desc": "قطعة نموذجية لعرض شكل المتجر. بدّلها بقطعك من تطبيق الإدارة.",
+   "price": 22,
+   "old": 27,
+   "sections": [
+    "new",
+    "winter"
+   ],
+   "colors": [
+    {
+     "n": "خمري",
+     "c": "#7d1118"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "stock": {
+    "خمري|M": 5,
+    "خمري|L": 5,
+    "خمري|XL": 5
+   },
+   "images": [
+    "media/sample-hood-red.webp"
+   ],
+   "video": "",
+   "videoUrl": "",
+   "fabric": "",
+   "fit": "",
+   "care": "",
+   "chart": {},
+   "dropAt": "",
+   "featured": false,
+   "hidden": false,
+   "created": 3
+  },
+  {
+   "id": "sample-2",
+   "sample": true,
+   "name": "كنزة زخم الحمرا",
+   "type": "كنزة نص كم",
+   "desc": "قطعة نموذجية لعرض شكل المتجر. بدّلها بقطعك من تطبيق الإدارة.",
+   "price": 10,
+   "old": 13,
+   "sections": [
+    "summer"
+   ],
+   "colors": [
+    {
+     "n": "أحمر",
+     "c": "#b8161e"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "stock": {
+    "أحمر|M": 5,
+    "أحمر|L": 5,
+    "أحمر|XL": 5
+   },
+   "images": [
+    "media/sample-tee-red.webp"
+   ],
+   "video": "",
+   "videoUrl": "",
+   "fabric": "",
+   "fit": "",
+   "care": "",
+   "chart": {},
+   "dropAt": "",
+   "featured": false,
+   "hidden": false,
+   "created": 2
+  },
+  {
+   "id": "sample-1",
+   "sample": true,
+   "name": "كنزة كم طويل رمادي",
+   "type": "كنزة كم طويل",
+   "desc": "قطعة نموذجية لعرض شكل المتجر. بدّلها بقطعك من تطبيق الإدارة.",
+   "price": 18,
+   "old": 0,
+   "sections": [
+    "winter",
+    "basics"
+   ],
+   "colors": [
+    {
+     "n": "رمادي",
+     "c": "#55565a"
+    }
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "stock": {
+    "رمادي|M": 5,
+    "رمادي|L": 5,
+    "رمادي|XL": 5
+   },
+   "images": [
+    "media/sample-long-grey.webp"
+   ],
+   "video": "",
+   "videoUrl": "",
+   "fabric": "",
+   "fit": "",
+   "care": "",
+   "chart": {},
+   "dropAt": "",
+   "featured": false,
+   "hidden": false,
+   "created": 1
+  }
+ ]
+}
